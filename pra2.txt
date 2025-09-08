@@ -1,0 +1,118 @@
+#Laboratorio 3 -Practica 2 (sesisión 3)
+
+library(faraway)
+data(savings)
+head(savings)
+attach(savings)
+
+modelo <- lm(sr~ pop15+pop75+dpi+ddpi)
+summary(modelo)
+
+#e).
+confint(modelo)
+
+
+#f). Rexions d confianza
+
+library(ellipse)
+windows()
+plot(ellipse(modelo,c(2,3)),xlim=c(-1,0),main="95% confidence region")
+#plot(ellipse(modelo,c(2,3)),type="1",xlim=c(-1,0),main="95% confidence region")
+#ojo el type
+
+beta_hat <- coef(modelo)
+points(beta_hat[2], beta_hat[3],pch=19, col='blue')
+points(0,0,pch=19, col='red')
+
+IC_L <- confint(modelo)[,1]
+IC_U <- confint(modelo)[,2]
+
+abline(v=IC_L[2], col=2, lwd=2)
+abline(v=IC_U[2], col=2, lwd=2)
+
+abline(h=IC_L[3], col=2, lwd=2)
+
+
+#Para beta3 e beta4
+
+windows()
+plot(ellipse(modelo,c(4,5)),xlim=c(-1,0),main="95% confidence region")
+#plot(ellipse(modelo,c(2,3)),type="1",xlim=c(-1,0),main="95% confidence region")
+#ojo el type
+
+beta_hat <- coef(modelo)
+points(beta_hat[4], beta_hat[5],pch=19, col='blue')
+points(0,0,pch=19, col='red')
+
+IC_L <- confint(modelo)[,1]
+IC_U <- confint(modelo)[,2]
+
+abline(v=IC_L[4], col=2, lwd=2)
+abline(v=IC_U[4], col=2, lwd=2)
+
+abline(h=IC_L[5], col=2, lwd=2)
+abline(h=IC_U[5], col=2, lwd=2)
+
+
+
+#g). F-test:
+
+#Compesa quedarse só con pop15?
+#A mano:
+#H1
+RSS <- deviance(modelo)
+X <- model.matrix(modelo)
+n <- nrow(X)
+p <- ncol(X)
+
+#H0
+modelo0 <- lm(sr~ pop15)
+RSS0 <- deviance(modelo0)
+X0 <- model.matrix(modelo0)
+p0 <- ncol(X0)
+
+#Calcular o estadístico F:
+q=p-p0
+f <- ((RSS0-RSS)/q)/(RSS/(n-p))
+f
+pf(f, df1=q, df2=n-p,lower.tail = FALSE)
+
+
+#Con R:
+anova(modelo0,modelo)
+
+
+#Podemos eliminar dpi?
+
+summary(modelo)
+
+modelo1<- lm(sr~ pop15+pop75+ddpi)
+anova(modelo1,modelo)
+
+#Podemos eliminar as covariables non significativas?
+modelo2 <-lm(sr~ pop15+ddpi)
+anova(modelo2, modelo1)
+
+#PREDDICIONS E AXUSTES:
+
+#h). 
+modelo$fitted.values
+predict(modelo)
+
+sr - predict(modelo)
+summary(modelo)
+
+predict(modelo, interval="confidence") #Esperanza cond
+predict(modelo, interval = 'prediction') #Resposta
+
+#i).
+predict(modelo, data.frame(pop15=30, pop75=2,dpi=1000, ddpi=5), interval = "confidence")
+predict(modelo, data.frame(pop15=30, pop75=2,dpi=1000, ddpi=5), interval = "prediction")
+
+#i,j).
+predict(modelo, data.frame(pop15=c(30,40), pop75=c(2,1.5),dpi=c(1000,500), ddpi=c(5,4)), interval = "confidence")
+predict(modelo, data.frame(pop15=c(30,40), pop75=c(2,1.5),dpi=c(1000,500), ddpi=c(5,4)), interval = "prediction")
+
+#######
+modelo0 <- lm(sr~1)
+anova(modelo0,modelo)
